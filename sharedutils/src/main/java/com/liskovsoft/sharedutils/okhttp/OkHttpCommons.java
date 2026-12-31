@@ -297,6 +297,13 @@ final class OkHttpCommons {
         enableRequestScope(okBuilder);
         enableDecompression(okBuilder);
         //enableRateLimiter(okBuilder)
+        // Default to automatic DNS-over-HTTPS failover when no explicit DNS override is selected
+        if (GlobalPreferences.sInstance == null ||
+                (GlobalPreferences.sInstance.getPreferredDnsType() != GlobalPreferences.DNS_TYPE_IPV4 &&
+                 GlobalPreferences.sInstance.getPreferredDnsType() != GlobalPreferences.DNS_TYPE_GOOGLE)) {
+            OkHttpClient bootstrapClient = okBuilder.build();
+            okBuilder.dns(AutoFallbackDohDns.instance(bootstrapClient));
+        }
 
         //disableCache(okBuilder);
         debugSetup(okBuilder);
